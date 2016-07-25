@@ -40,3 +40,10 @@ BestCharacters
 
 If you wanted the institutions where more people picked Picard over Kirk and Data over Spock:  
 Select Institution from BestCharacters where Picard > Kirk and Data > Spock;
+
+This could also be done with a sub-query. You can think of a sub-query as creating a temporary table which is a subset of the original table. An alias has to be given to the sub-query results. An alias is a temporary name by which the results can be accessed. With a sub-query, a select statement has the form:  
+
+Select (column names) from [Select (column names) from (table name) where (condition is true)] as (sub-query alias) where (condition is true);
+
+To rewrite the previous query with a sub-query:  
+Select Institution from (Select * from BestCharacters where Picard > Kirk) as Picard where Data > Spock;
