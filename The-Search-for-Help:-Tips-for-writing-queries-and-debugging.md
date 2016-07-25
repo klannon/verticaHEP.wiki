@@ -8,4 +8,4 @@ Furthermore, you will have to use preselected_(object).(columnName) for all sele
 
 preselected_electrons as t1 join preselected_muons as t2 on t1.run = t2.run and t1.lumi = t2.lumi and t1.event = t2.event and t1.sampleID = t2.sampleID;
 
-This reduces typing and chance of making a typo which may be hard to find.
+This reduces typing and the chance of making a typo which may be hard to find.
