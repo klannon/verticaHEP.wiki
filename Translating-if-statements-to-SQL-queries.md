@@ -65,6 +65,49 @@ C++:
 
 SQL:
 
-    Select Run, Lumi, Event, SampleID from psLeps_scale group by Run, Lumi, Event, SampleID having max(Pt) > 20 and count( Pt >10 ) >=2;
+    Select Run, Lumi, Event, SampleID from psLeps_scale where Pt > 10 group by Run, Lumi, Event, SampleID having max(Pt) > 20 and count( Run ) >=2;
 
-Explanation: 
+Explanation: To get events with the second highest Pt > 10, I found events which had 2 or more leptons with Pt > 10. The max Pt already has to be greater than 10, so events with two Pts greater than 10 says that the second highest Pt must be greater than 10.
+
+**3rd if**  
+English: Choose events with more than 1 preselected jets.  
+C++:
+
+    if (!((psJets).size()>1)) return false;
+
+SQL:
+
+    SELECT Run, Lumi, Event, SampleID FROM  preselected_jets_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(run) > 1;
+
+**4th if**  
+English: Choose events with more than 1 preselected jets which have csv greater than 0.423 or events with more than 0 preselected jets which have csv greater than 0.814.  
+C++: Note: taggedjetsloose have csv > 0.423. taggedjetstight have csv > 0.814  
+
+    auto taggedjetstight = keepTagged(psJets,"M");
+    auto taggedjetsloose = keepTagged(psJets,"L");
+    if (!( (taggedjetsloose.size()>1) || (taggedjetstight.size()>0) )) return false;
+
+SQL:
+
+    CREATE VIEW tagJetsLoose_scale AS SELECT Run, Lumi, Event, SampleID from preselected_jets_scale where csv > 0.423 GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) > 1;
+    CREATE VIEW tagJetsTight_scale AS SELECT Run, Lumi, Event, SampleID from preselected_jets_scale where csv > 0.814 GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) > 0;
+    (SELECT * FROM tagJetsLoose_scale) UNION ALL (SELECT * FROM tagJetsTight_scale);
+
+###Pass2lss
+**1st if**  
+English: Choose events with 2 preselected leptons and 2 tight leptons or choose events with 3 preselected leptons and 2 tight leptons and the minimum tight lepton Pt is greater than the minimum preselected lepton Pt.  
+C++:
+
+    if ( !( (psLeps.size() ==2 && tightLeps.size() == 2) || (psLeps.size() == 3 && tightLeps.size() == 2 && psLeps[2].obj.Pt() < tightLeps[1].obj.Pt() ) ) ) return false;
+
+SQL:
+
+    CREATE view psLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
+    CREATE view tightLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) AS minPt, MAX(Pt) AS maxPt FROM tightLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
+    CREATE VIEW lepSize1_2lss_scale AS SELECT psLepSize_2lss_scale.Run, psLepSize_2lss_scale.Lumi, psLepSize_2lss_scale.Event, psLepSize_2lss_scale.SampleID  FROM psLepSize_2lss_scale JOIN tightLepSize_2lss_scale ON  psLepSize_2lss_scale.Run = tightLepSize_2lss_scale.Run AND psLepSize_2lss_scale.Lumi = tightLepSize_2lss_scale.Lumi AND  psLepSize_2lss_scale.Event = tightLepSize_2lss_scale.Event AND psLepSize_2lss_scale.SampleID = tightLepSize_2lss_scale.SampleID;
+    CREATE VIEW psLepSize2_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) as minPt FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) = 3;
+    CREATE VIEW lepSize2_2lss_scale AS SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID FROM psLepSize2_2lss_scale AS v1 JOIN tightLepSize_2lss_scale AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID WHERE v1.minPt < v2.minPt;
+    SELECT * FROM lepSize1_2lss_scale UNION ALL SELECT * FROM lepSize2_2lss_scale;
+
+Explanation: I broke this query into a lot of views because of how complicated it is.
+    
