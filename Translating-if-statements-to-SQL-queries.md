@@ -156,3 +156,42 @@ C++:
 SQL:
 
     SELECT Run, Lumi, Event, SampleID FROM preselected_jets_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) > 3;
+
+**6th if**  
+English: Add the Lorentz vectors for preselected leptons and preselected jets and calculate the sum Pt. Calculate a variable using the sum Pt and met Pt. Choose events where that variable is greater than 0.2.  
+C++:
+
+    auto objs_for_mht = getsumTLV(psLeps,psJets);
+    double MHT_handle = objs_for_mht.Pt();
+    double metLD_handle = 0.00397*(met[0].obj.Pt()) + 0.00265*MHT_handle;
+    if ( !(metLD_handle> 0.2) ) return false;
+
+SQL:
+
+    CREATE VIEW sumTLVPt_2lss_scale AS SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID, |/((v1.sumPx+v2.sumPx)^2 + (v1.SumPy+v2.sumPy)^2) AS MHT_handle FROM  (SELECT Run, Lumi, Event, SampleID,  SUM(Px) AS sumPx, SUM(Py) AS sumPy FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID) AS v1 FULL JOIN (SELECT Run, Lumi, Event, SampleID,  SUM(Px) As sumPx, SUM(Py) AS sumPy FROM preselected_jets_scale GROUP BY Run, Lumi, Event, SampleID) AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID;
+    SELECT t1.Run, t1.Lumi, t1.Event, t1.SampleID FROM event_info_scale AS t1 JOIN sumTLVPt_2lss_scale AS t2 ON t1.Run = t2.Run AND t1.Lumi = t2.Lumi AND t1.Event = t2.Event AND t1.SampleID = t2.SampleID WHERE (0.00397*T1.metPt + 0.00265*t2.MHT_handle) >0.2;
+
+Explanation: I think I made this unnecessarily complicated. Here is what's happening though. Two sub-queries are used to get the sum Px and sum Py for preselected leptons and preselected jets. A full join is used on those two sub-queries to handle the possibility of an event not having any preselected leptons or any preselected jets. The second query calculates a variable that must be greater than 0.2.  
+Things that could be fixed: sub-queries are probably unnecessary. Should be able to just use group by and sum. A full join is probably unnecessary. We know that the events we want will have leptons. A left outer join of leptons on jets should work.
+
+**7th if**  
+English: Choose events where the max tight lepton Pt is greater than 20 and the second highest tight lepton Pt is greater than 10. Instead of second highest, we could use minimum Pt because we know that we will have two tight leptons.  
+C++:
+
+    if ( !(tightLeps[0].obj.Pt()>20 && tightLeps[1].obj.Pt()>10) ) return false;
+
+SQL:
+
+    CREATE VIEW tightLepPt_2lss_scale AS SELECT Run, Lumi, Event, SampleID FROM tightLeps_scale WHERE Pt > 10 GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) >= 2 AND MAX(Pt) > 20;
+
+**8th if**  
+English: Choose events where the sum of the tight leptons Pt and met Pt is greater than 100.  
+C++:
+
+    if ( !((tightLeps[0].obj.Pt() + tightLeps[1].obj.Pt() + met[0].obj.Pt())>100.) ) return false;
+
+SQL:
+
+    SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID FROM tightLepSize_2lss_scale AS v1 JOIN event_info_scale AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID WHERE( v1.minPt + v1.maxPt + v2.metPt ) > 100;
+
+Explanation: A join with event_info is needed to get met Pt. tightLepSize_2lss was used because it already has min and max Pt but sum(tight lepton Pt) could also be used because we will later join with a query that restricts us to events with two tight leptons.
