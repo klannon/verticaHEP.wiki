@@ -3,6 +3,13 @@
 ##ROOT in C++
 When trying to understand how ROOT spends its time in C++, it is best to use a binary instead of a macro.
 
+(double check this) Variables.h was a function called getWallTime. Calling it before and after a section of code and subtracting the times will tell you how long that section took.
+
+strace -c -f will tell you what system calls where made. The -f option tells strace to keep track of any child threads that may be spawned. Usage: strace -c -f ./rootProgram
+
+/usr/bin/time -v tells you about user time and system time. It will also spit out a bunch of other information that I'm not sure what to do with. Usage: /usr/bin/time -v ./rootProgram
+
+(double check this) perf record tells you about what functions are taking the most time. Usage: perf record ./rootProgram Type perf report in the terminal to get the results of perf record. There is a visualization that is supposed to be very good that can be used with perf. I haven't looked into to it. Google Flame Graph or perf Flame Graph to get more information.
 
 ##Vertica
 ###Timing
