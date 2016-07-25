@@ -19,6 +19,7 @@ Tip: if the selection is a string of "if statements" where a previous condition 
 ##Example translations from object and event selection
 ###Object selection
 
+**Muon Selection**   
 English: Chose muons where validFrac is greater than or equal to 0.8 and lepMVA is greater than 0.75 and segCompatibility is greater than 0.303 if isGlobalMuon is true and normalizedChi2 is less than 3 and localChi2 is less than 12 and trKink is less than 20 otherwise choose where segCompatibility is greater than 0.451.  
 C++:   
 
@@ -33,6 +34,7 @@ SQL:
     SELECT * FROM preselected_muons_scale WHERE validFrac >= 0.8 and lepMVA > 0.75 and segCompatibility > CASE WHEN
     isGlobalMuon = 1 and normalizedChi2 < 3 and localChi2 < 12 and trKink < 20 THEN 0.303 ELSE 0.451 END;  
 
+**Electron Selection**  
 English: Choose electrons where lepMVA is greater than 0.75 and numMissingInnerHits is 0 and passConversioVeto is true.   
 C++:
 
@@ -41,3 +43,28 @@ C++:
 SQL:
 
     SELECT * FROM preselected_electrons_scale WHERE lepMVA > 0.75 AND numMissingInnerHits = 0 AND passConversioVeto = 1;
+
+###PassCommon
+**1st if**  
+English: Choose events with more than 3 preselected leptons or more than 1 tight lepton.  
+C++:
+
+    if (!( psLeps.size() >3 || tightLeps.size()>1)) return false;
+
+SQL:
+
+    CREATE view comSize_scale1 AS SELECT Run, Lumi, Event, SampleID FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(Lumi) >3;
+    CREATE view comSize_scale2 AS SELECT Run, Lumi, Event, SampleID FROM tightLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(Lumi) >1;
+    (SELECT * FROM comSize_scale1) UNION ALL (SELECT * FROM comSize_scale2);
+    
+**2nd if**  
+English: Select events where the max lepton Pt is greater than 20 and the second highest lepton Pt is greater than 10.  
+C++:
+
+    if (!(psLeps[0].obj.Pt()>20 && psLeps[1].obj.Pt()>10)) return false;
+
+SQL:
+
+    Select Run, Lumi, Event, SampleID from psLeps_scale group by Run, Lumi, Event, SampleID having max(Pt) > 20 and count( Pt >10 ) >=2;
+
+Explanation: 
