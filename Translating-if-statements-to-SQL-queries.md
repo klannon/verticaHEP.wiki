@@ -102,12 +102,12 @@ C++:
 
 SQL:
 
-    CREATE view psLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
-    CREATE view tightLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) AS minPt, MAX(Pt) AS maxPt FROM tightLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
-    CREATE VIEW lepSize1_2lss_scale AS SELECT psLepSize_2lss_scale.Run, psLepSize_2lss_scale.Lumi, psLepSize_2lss_scale.Event, psLepSize_2lss_scale.SampleID  FROM psLepSize_2lss_scale JOIN tightLepSize_2lss_scale ON  psLepSize_2lss_scale.Run = tightLepSize_2lss_scale.Run AND psLepSize_2lss_scale.Lumi = tightLepSize_2lss_scale.Lumi AND  psLepSize_2lss_scale.Event = tightLepSize_2lss_scale.Event AND psLepSize_2lss_scale.SampleID = tightLepSize_2lss_scale.SampleID;
-    CREATE VIEW psLepSize2_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) as minPt FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) = 3;
-    CREATE VIEW lepSize2_2lss_scale AS SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID FROM psLepSize2_2lss_scale AS v1 JOIN tightLepSize_2lss_scale AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID WHERE v1.minPt < v2.minPt;
-    SELECT * FROM lepSize1_2lss_scale UNION ALL SELECT * FROM lepSize2_2lss_scale;
+    (1) CREATE view psLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
+    (2) CREATE view tightLepSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) AS minPt, MAX(Pt) AS maxPt FROM tightLeps_scale GROUP BY Run, Lumi, Event, SampleID having count(run) =2;
+    (3) CREATE VIEW lepSize1_2lss_scale AS SELECT psLepSize_2lss_scale.Run, psLepSize_2lss_scale.Lumi, psLepSize_2lss_scale.Event, psLepSize_2lss_scale.SampleID  FROM psLepSize_2lss_scale JOIN tightLepSize_2lss_scale ON  psLepSize_2lss_scale.Run = tightLepSize_2lss_scale.Run AND psLepSize_2lss_scale.Lumi = tightLepSize_2lss_scale.Lumi AND  psLepSize_2lss_scale.Event = tightLepSize_2lss_scale.Event AND psLepSize_2lss_scale.SampleID = tightLepSize_2lss_scale.SampleID;
+    (4) CREATE VIEW psLepSize2_2lss_scale AS SELECT Run, Lumi, Event, SampleID, MIN(Pt) as minPt FROM psLeps_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) = 3;
+    (5) CREATE VIEW lepSize2_2lss_scale AS SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID FROM psLepSize2_2lss_scale AS v1 JOIN tightLepSize_2lss_scale AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID WHERE v1.minPt < v2.minPt;
+    (6) SELECT * FROM lepSize1_2lss_scale UNION ALL SELECT * FROM lepSize2_2lss_scale;
 
-Explanation: I broke this query into a lot of views because of how complicated it is.
+Explanation: I broke this query into a lot of views because of how complicated it is. (1) and (2) get the events with 2 preselected leptons and 2 tight leptons. (3) joins (1) and (2) to implement the 'and.' (4) gets the events with three preselected leptons. (5) joins (2) and (4) to implement the 'ands' on the right side of the C++ 'if statement. (6) uses 'union all' on (3) and (5) to implement the 'or.'
     
