@@ -110,4 +110,49 @@ SQL:
     (6) SELECT * FROM lepSize1_2lss_scale UNION ALL SELECT * FROM lepSize2_2lss_scale;
 
 Explanation: I broke this query into a lot of views because of how complicated it is. (1) and (2) get the events with 2 preselected leptons and 2 tight leptons. (3) joins (1) and (2) to implement the 'and.' (4) gets the events with three preselected leptons. (5) joins (2) and (4) to implement the 'ands' on the right side of the C++ 'if statement. (6) uses 'union all' on (3) and (5) to implement the 'or.'
+
+**2nd if**  
+English: Choose events where the 1st and 2nd charges tight lepton charges are the same. The '1st if' restricts us to events with 2 tight leptons so this is equivalent to choosing events where all of the tight lepton charges are the same.
+C++:
+
+    if (tightLeps[0].charge != tightLeps[1].charge) return false;
+
+SQL:
+
+    SELECT Run, Lumi, Event, SampleID, SUM(Charge) FROM tightLeps_scale GROUP BY Run, Lumi, Event, SampleID HAVING SUM(Charge) != 0
     
+Explanation: Since charge is +/-1 and the 1st query chooses events with 2 tight leptons, if we sum all tight lepton charges in an event, our possible values are -2,0,2. If it is 0, the charges are different so we want a non-zero sum. This query by itself can have other possible sums but when it is later joined with the 1st one, all other events will be discarded. 
+
+**3rd if**  
+English: Chose events where isGsfCtfScPixChargeConsistent is true for all tight electrons.  
+C++:
+
+    for (auto &ele: tightEles) if (!(ele.isGsfCtfScPixChargeConsistent)) return false;
+
+SQL:
+
+    SELECT t1.Run, t1.Lumi, t1.Event, t1.SampleID, Sum(elec.isGsfCtfScPixChargeConsistent) from event_info_scale AS t1 LEFT OUTER JOIN tightMVABased_Electrons_scale AS elec ON t1.Run = elec.Run AND t1.Lumi = elec.Lumi AND t1.Event = elec.Event AND t1.SampleID = elec.SampleID  GROUP BY t1.Run, t1.Lumi, t1.Event, t1.SampleID HAVING SUM(elec.isGsfCtfScPixChargeConsistent) = COUNT(elec.Run) or COUNT(elec.Run) = 0;
+
+Explanation: The trick to this query is that if the event has no tight electrons we still want that event. The left outer join with event_info ensures that we look at all events, not just events with electrons. I have stored Boolean values as 1 for true and 0 for false. If the sum of isGsfCtfScPixChargeConsistent is equal to the number of electrons in an event, isGsfCtfScPixChargeConsistent is true for all electrons.
+
+**4th if**  
+English: Choose events where chargeFlip is less than 0.2 for all muons.  
+C++:
+
+    for (auto &mu: tightMus) if (!(mu.chargeFlip < 0.2)) return false;
+
+SQL:
+
+    SELECT t1.Run, t1.Lumi, t1.Event, t1.SampleID FROM event_info_scale AS t1  LEFT OUTER JOIN  tightMVABased_Muons_scale AS mu ON t1.Run = mu.Run AND t1.Lumi = mu.Lumi AND t1.Event = mu.Event AND t1.SampleID = mu.SampleID GROUP BY t1.Run, t1.Lumi, t1.Event, t1.SampleID  HAVING MAX(mu.chargeFlip) < 0.2 or COUNT(mu.Run) = 0 ;
+
+Explanation: Like the 3rd query, the trick is that if the event has no muons, we still want it. Using a left outer join with event_info ensures that we look at events with no muons. We want all muons to have chargeFlip less than 0.2. Therefore, we want the max chargeFlip to be less than 0.2.
+
+**5th if**  
+English: Choose events with more than 3 preselected jets.  
+C++:
+
+    if ( !( psJets.size()>3 ) ) return false;
+
+SQL:
+
+    SELECT Run, Lumi, Event, SampleID FROM preselected_jets_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) > 3;
