@@ -1,7 +1,14 @@
 #Vertica Usage
 
-##Connecting with Python
+##Getting Data into Vertica
 
+
+##Connecting with Python
+1. Import hp_vertica_client  
+2. Form a connection with connection = hp_vertica_client.connect()  
+3. Create a cursor by cursor = connection.cursor()  
+4. Use cursor.execute("SQL statement") to send queries to Vertica  
+5. Use cursor.fetchall() to grab results of query  
 
 ##Useful Vertica Commands from vsql
 When in vsql:
