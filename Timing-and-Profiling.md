@@ -31,10 +31,9 @@ total 40K
 ###Execution engine profiling
 To look at the execution engine profiling, write profile before a query. A hint will be written from Vertica which contains a transaction_id. Using the transaction_id, you can find what operators where called and how much time was spent on each. Example below:
 
-PROFILE SELECT * FROM preselected_muons_small WHERE validFrac >= 0.8 and lepMVA > 0.75 and segCompatibility > CASE WHEN isGlobalMuon = 1 and normalizedChi2 < 3 and localChi2 < 12 and trKink < 20 THEN 0.303 ELSE 0.451 END ;
-NOTICE 4788:  Statement is being profiled
-HINT:  Select * from v_monitor.execution_engine_profiles where **transaction_id=45035996273911867** and statement_id=4;
-NOTICE 3557:  Initiator memory for query: [on pool general: 57067 KB, minimum: 57067 KB]
+PROFILE SELECT * FROM preselected_muons_small WHERE validFrac >= 0.8 and lepMVA > 0.75 and segCompatibility > CASE WHEN isGlobalMuon = 1 and normalizedChi2 < 3 and localChi2 < 12 and trKink < 20 THEN 0.303 ELSE 0.451 END ;  
+NOTICE 4788:  Statement is being profiled  
+HINT:  Select * from v_monitor.execution_engine_profiles where **transaction_id=45035996273911867** and statement_id=4;  NOTICE 3557:  Initiator memory for query: [on pool general: 57067 KB, minimum: 57067 KB]
 
 newdbadmin=> select count(*) from dc_execution_engine_profiles where **transaction_id = 45035996273911867**;  
  count
