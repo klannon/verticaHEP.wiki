@@ -79,3 +79,37 @@ BestCharacters
 | Hope        | Math       | 300  | 0      | 8     | 5    |
 | Hope        | CS         | 216  | 0      | 3     | 6    |
 
+Let's find how many people at each institution picked each character.
+
+    Select Institution, SUM(Kirk) as Kirk, SUM(Picard) as Picard, SUM(Spock) as Spock, SUM(Data) as Data from BestCharacters group by Institution;
+
+When grouping by a column, any information you want to see from another column must use an aggregate function or be used in the group by. In the above example, SUM() is an example of an aggregate function.
+
+Let's also find out if the different departments tend to pick a certain character.
+
+    Select Department, SUM(Kirk) as Kirk, SUM(Picard) as Picard, SUM(Spock) as Spock, SUM(Data) as Data from BestCharacters group by Department;
+
+If we wanted to only see institutions where more people picked Picard over Kirk:
+
+    Select Institution from BestCharacters group by Institution having SUM(Picard) > SUM(Kirk);
+
+The 'having' clause acts as a 'where' clause for aggregations.
+
+
+##Joins
+Joins provide a method for connecting tables which share at least one common column. An inner join matches rows from one table to rows from another table on matching values in one or more columns. If no match is found for a given row, that row is not included in the join.
+
+Let's create another table.
+
+StarWars_StarTrek
+
+| Institution | Department | StarWars | StarTrek | 
+| ------------|------------|----------|----------|
+| Calvin      | Physics    | 6        | 3        | 
+| Calvin      | Math       | 8        | 10       |
+| Calvin      | CS         | 20       | 20       | 
+| Notre Dame  | Physics    | 15       | 17       | 
+| Notre Dame  | Math       | 30       | 11       |
+| Notre Dame  | CS         | 33       | 28       | 
+
+
