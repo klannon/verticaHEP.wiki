@@ -20,13 +20,13 @@ If using a python script to communicate with Vertica, you can import time and ca
 ###Explain Plan
 Writing explain before a query will generate an explain plan which tells how Vertica plans to execute the query. To use the allplans script written by Jason, type: vsql -c 'explain (query)' | allplans. A .ps and .pdf file will be generated in the /tmp directory. For me, the easiest way to view the pdf was to download it onto my personal machine. Example courtesy of Jason:
 
-[newdbadmin@vertica ~]$ vsql -c 'explain select * from vs_nodes' | allplans
-[newdbadmin@vertica ~]$ ls -lrth /tmp/
-total 40K
--rw-r--r-- 1 newdbadmin verticadba  14K Jul  7 09:02 plan92172.ps
--rw-r--r-- 1 newdbadmin verticadba 4.0K Jul  7 09:02 plan92172.pdf
--rw-r--r-- 1 newdbadmin verticadba  14K Jul  7 09:07 plan93212.ps
--rw-r--r-- 1 newdbadmin verticadba 4.0K Jul  7 09:07 plan93212.pdf
+[newdbadmin@vertica ~]$ vsql -c 'explain select * from vs_nodes' | allplans  
+[newdbadmin@vertica ~]$ ls -lrth /tmp/  
+total 40K  
+-rw-r--r-- 1 newdbadmin verticadba  14K Jul  7 09:02 plan92172.ps  
+-rw-r--r-- 1 newdbadmin verticadba 4.0K Jul  7 09:02 plan92172.pdf  
+-rw-r--r-- 1 newdbadmin verticadba  14K Jul  7 09:07 plan93212.ps  
+-rw-r--r-- 1 newdbadmin verticadba 4.0K Jul  7 09:07 plan93212.pdf  
 
 ###Execution engine profiling
 To look at the execution engine profiling, write profile before a query. A hint will be written from Vertica which contains a transaction_id. Using the transaction_id, you can find what operators where called and how much time was spent on each. Example below:
