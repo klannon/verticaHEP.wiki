@@ -59,4 +59,23 @@ To rewrite the previous query with a sub-query:
     Select Institution from (Select * from BestCharacters where Picard > Kirk) as Picard where Data > Spock;
 
 ##Aggregations
-In SQL, you can group
+In SQL, you can group rows together to answer questions about a category. The 'group by' clause is added to the query to group rows. The query has the form:
+
+    Select (column names) from (table name) where (condition is true) group by (column names) having (condition);
+
+Let's alter BestCharacters to break down the information by departments.
+
+BestCharacters
+
+| Institution | Department | Kirk | Picard | Spock | Data |
+| ------------|------------|------|--------|-------|------|
+| Calvin      | Physics    | 1    | 500    | 42    | 3    |
+| Calvin      | Math       | 2    | 800    | 50    | 2    |
+| Calvin      | CS         | 10   | 37     | 8     | 37   |
+| Notre Dame  | Physics    | 200  | 500    | 30    | 15   |
+| Notre Dame  | Math       | 250  | 500    | 60    | 15   |
+| Notre Dame  | CS         | 50   | 701    | 6     | 170  |
+| Hope        | Physics    | 600  | 42     | 0     | 2    |
+| Hope        | Math       | 300  | 0      | 8     | 5    |
+| Hope        | CS         | 216  | 0      | 3     | 6    |
+
