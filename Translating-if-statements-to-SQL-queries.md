@@ -1,5 +1,11 @@
 # Translating if statements to SQL queries
 
+##General rules
+When ROOT code is accessing elements of an array, it is typically grabbing a max/min or summing a whole array. It is easier to look use aggregate functions to replicate what is being grabbed instead of individual elements. 
+
+Ands (&&) from ROOT can be implemented with joins.
+
+Ors (||) from ROOT can be implemented with union alls.
 
 If you want all jets with Pt greater than 42:  
 if statement: if Pt > 42  
@@ -17,6 +23,8 @@ Explanation of the query: The big idea is that comparing individual elements wit
 Tip: if the selection is a string of "if statements" where a previous condition was two leptons, checking only the sum and joining with the previous condition is equivalent. Finding two lepton events again in the query would be redundant.
 
 ##Example translations from object and event selection
+The code which does this can be found under verticaHEP/verticaScripts/skimmingPhase/scaleTests
+
 ###Object selection
 
 **Muon Selection**   
