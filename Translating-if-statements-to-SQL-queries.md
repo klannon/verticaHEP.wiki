@@ -195,3 +195,22 @@ SQL:
     SELECT v1.Run, v1.Lumi, v1.Event, v1.SampleID FROM tightLepSize_2lss_scale AS v1 JOIN event_info_scale AS v2 ON v1.Run = v2.Run AND v1.Lumi = v2.Lumi AND v1.Event = v2.Event AND v1.SampleID = v2.SampleID WHERE( v1.minPt + v1.maxPt + v2.metPt ) > 100;
 
 Explanation: A join with event_info is needed to get met Pt. tightLepSize_2lss was used because it already has min and max Pt but sum(tight lepton Pt) could also be used because we will later join with a query that restricts us to events with two tight leptons.
+
+**9th if**  
+English: If an event has 2 tight selection, select it if only the vetoZmass-91.2 is greater than 10.  
+C++:
+
+       if (tightEles.size() ==2 )
+       {
+         double vetoZmass = pickFromSortedTwoObjKine(psEles,"mass",1,91.2);
+         if ( !(fabs(vetoZmass-91.2)>10) ) return false;     
+
+SQL:
+
+    (1) CREATE VIEW tightElecSize_2lss_scale AS SELECT Run, Lumi, Event, SampleID FROM tightMVABased_electrons_scale GROUP BY Run, Lumi, Event, SampleID HAVING COUNT(Run) = 2;
+    (2) CREATE VIEW vetoZmass_2lss_scale1 AS SELECT t1.Run, t1.Lumi, t1.Event, t1.SampleID FROM tightElecSize_2lss_scale AS t1 JOIN preselected_electrons_scale AS t2 ON t1.Run = t2.Run AND t1.Lumi = t2.Lumi AND t1.Event = t2.Event AND t1.SampleID = t2.SampleID GROUP BY t1.Run, t1.Lumi, t1.Event, t1.SampleID HAVING ABS((|/ABS((SUM(t2.En)^2 - (SUM(t2.Px)^2 + SUM(t2.Py)^2 + SUM(t2.Pz)^2)) )) - 91.2) > 10;
+    (3) CREATE VIEW vetoZmass_2lss_scale2 AS SELECT t1.Run, t1.Lumi, t1.Event, t1.SampleID FROM event_info_scale AS t1 LEFT OUTER JOIN tightMVABased_electrons_scale AS t2 ON t1.Run = t2.Run AND t1.Lumi = t2.Lumi AND t1.Event = t2.Event AND t1.SampleID = t2.SampleID GROUP BY t1.Run, t1.Lumi, t1.Event, t1.SampleID HAVING COUNT(t2.Run) != 2;
+    (4) SELECT * FROM vetoZmass_2lss_scale1 UNION ALL SELECT * FROM vetoZmass_2lss_scale2;
+
+Explanation: This one probably has a lot of room for optimization. (1) Gets the events with 2 tight electrons. (2) Uses a join with (1) to look at the event with 2 tight electrons and calculates the vetoZmass - 91.2. (3) Finds all events which do not have 2 tight electrons. (4) Selects events which pass the vetoZmass check and all others that do not have 2 tight electrons.
+     
