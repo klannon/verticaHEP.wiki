@@ -1,5 +1,7 @@
 #SQL Language Overview
 
+Code which goes along with all of the examples can be found under verticaHEP/tutorials/SQL_intro
+
 SQL is a declarative language where the user focuses on what they want instead of how to access it. It is helpful to think of your data has a set and what subset you want instead of individual elements.
 
 All data is stored in a table. You can think of the table as a spreadsheet. We will use the following table, KirkOrPicard as an example.
@@ -99,17 +101,48 @@ The 'having' clause acts as a 'where' clause for aggregations.
 ##Joins
 Joins provide a method for connecting tables which share at least one common column. An inner join matches rows from one table to rows from another table on matching values in one or more columns. If no match is found for a given row, that row is not included in the join.
 
-Let's create another table.
+Let's create another table. The Calvin CS department and Hope are not present in this one.
 
 StarWars_StarTrek
 
 | Institution | Department | StarWars | StarTrek | 
 | ------------|------------|----------|----------|
 | Calvin      | Physics    | 6        | 3        | 
-| Calvin      | Math       | 8        | 10       |
-| Calvin      | CS         | 20       | 20       | 
+| Calvin      | Math       | 8        | 10       | 
 | Notre Dame  | Physics    | 15       | 17       | 
 | Notre Dame  | Math       | 30       | 11       |
 | Notre Dame  | CS         | 33       | 28       | 
 
+If we inner joined BestCharacters with StarWars_StarTrek on Institution and Department. 
+ 
+    Select * from BestCharacters inner join StarWars_StarTrek on BestCharacters.Institution = StarWars_StarTrek.Institution and BestCharacters.Department = StarWars_StarTrek.Department;
 
+The resulting table would look something like this:
+
+| Institution | Department | Kirk | Picard | Spock | Data | Institution | Department | StarWars | StarTrek | 
+| ------------|------------|------|--------|-------|------|-------------|------------|----------|----------|
+| Calvin      | Physics    | 1    | 500    | 42    | 3    | Calvin      | Physics    | 6        | 3        | 
+| Calvin      | Math       | 2    | 800    | 50    | 2    | Calvin      | Math       | 8        | 10       | 
+| Notre Dame  | Physics    | 200  | 500    | 30    | 15   | Notre Dame  | Physics    | 15       | 17       |
+| Notre Dame  | Math       | 250  | 500    | 60    | 15   | Notre Dame  | Math       | 30       | 11       |
+| Notre Dame  | CS         | 50   | 701    | 6     | 170  | Notre Dame  | CS         | 33       | 28       |
+
+All rows corresponding to Calvin CS and Hope are not included.
+
+A left outer join preserves all rows from the table on the left side of the join statement. If no matching row is found, the information from the table on the left is kept but nulls (I think it is a null) are put in place for columns from the other table. If we looked at BestCharacters left outer joined StarWars_StarTrek, 
+
+    Select * from BestCharacters left outer join StarWars_StarTrek on BestCharacters.Institution = StarWars_StarTrek.Institution and BestCharacters.Department = StarWars_StarTrek.Department;
+
+we would see something like:
+
+| Institution | Department | Kirk | Picard | Spock | Data | Institution | Department | StarWars | StarTrek | 
+| ------------|------------|------|--------|-------|------| ------------|------------|----------|----------|
+| Calvin      | Physics    | 1    | 500    | 42    | 3    | Calvin      | Physics    | 6        | 3        | 
+| Calvin      | Math       | 2    | 800    | 50    | 2    | Calvin      | Math       | 8        | 10       | 
+| Calvin      | CS         | 10   | 37     | 8     | 37   | NULL        | NULL       | NULL     | NULL     |
+| Notre Dame  | Physics    | 200  | 500    | 30    | 15   | Notre Dame  | Physics    | 15       | 17       |
+| Notre Dame  | Math       | 250  | 500    | 60    | 15   | Notre Dame  | Math       | 30       | 11       |
+| Notre Dame  | CS         | 50   | 701    | 6     | 170  | Notre Dame  | CS         |33        | 28       |
+| Hope        | Physics    | 600  | 42     | 0     | 2    | NULL        | NULL       | NULL     | NULL     |
+| Hope        | Math       | 300  | 0      | 8     | 5    | NULL        | NULL       | NULL     | NULL     |
+| Hope        | CS         | 216  | 0      | 3     | 6    | NULL        | NULL       | NULL     | NULL     |
