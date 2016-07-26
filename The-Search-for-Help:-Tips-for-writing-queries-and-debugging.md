@@ -1,6 +1,9 @@
 #Tips for writing queries and debugging
 
-##Use aliases when doing joins
+###Break apart queries with views
+Views store the query as a strong and executes it at some later time. (I think). Instead of writing long, complicated queries, it is usually easier to break the query into multiple queries. This makes reading the logic more clear and debugging is easier. I don't know if this comes with any performance trade-offs.
+
+###Use aliases when doing joins
 When doing joins, it is helpful to use a short alias for table names. For example, if you are joining preselected_electrons and preselected_muons on run, lumi, event, and sampleID, you would typically write:
 
     preselected_electrons join preselected_muons on preselected_electrons.run = preselected_muons.run and 
