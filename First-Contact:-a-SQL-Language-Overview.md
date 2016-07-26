@@ -57,3 +57,6 @@ This could also be done with a sub-query. You can think of a sub-query as creati
 To rewrite the previous query with a sub-query: 
  
     Select Institution from (Select * from BestCharacters where Picard > Kirk) as Picard where Data > Spock;
+
+##Aggregations
+In SQL, you can group
