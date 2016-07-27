@@ -1,5 +1,7 @@
 #Unanswered questions
 
+Make sure I'm using keys correctly. Limited attention was payed to them while building the tables and queries.
+
 How effective is width_bucket()?
 
 Lots of unexplored work with UDXs. Could potential be very useful for 4-vector type calculations.
