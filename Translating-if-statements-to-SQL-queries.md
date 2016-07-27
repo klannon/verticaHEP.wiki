@@ -24,6 +24,44 @@ if statement:
 Explanation of the query: The big idea is that comparing individual elements within a subgroup is hard, so we want to find another measure which will say the same thing. Since the charge is +/-1, the sum of the charges in an event will tell us if they are the same. For events with two leptons, a sum charge of 0 says that the charges are different. The query uses a sub-query and a join to limit the events to those with two leptons.
 Tip: if the selection is a string of "if statements" where a previous condition was two leptons, checking only the sum and joining with the previous condition is equivalent. Finding two lepton events again in the query would be redundant.
 
+###Multiplying Aggregate
+To multiply the values in a group by, use logs.  
+General procedure in English:   
+Check if the minimum of absolute value of the values to be multiplied is 0. If it is 0, the product is 0. Take the natural log of each of the absolute values of the values being multiplied. Add all of the natural logs. Count how many values to be multiplied are negative. If there is an odd number of negatives, the product is negative 1 times the exponential of the sum of the natural logs. If not, the product is the exponential of the sum of the natural logs.  
+ 
+General procedure in math:   
+If x,y, or z = 0, x*y*z = 0.  
+If there is an odd number of negatives, x*y*z = -1 * Exp[ ln( |x| ) + ln( |y| ) + ln( |z| ) ]  
+Otherwise, x*y*z = Exp[ ln( |x| ) + ln( |y| ) + ln( |z| ) ]  
+
+General procedure in SQL:  
+
+    Select Case when min = 0 Then 0
+                when negatives%2 = 1 Then -1*Exp(logSum)
+                else Exp(logSum) End
+    from (Select Sum( Ln( Abs(x) ) ) as logSum,
+                 Sum( Case when x < 0 Then 1
+                           else 0 End) as negatives
+                 Min( Abs(x) ) as min
+           From table Group by column) as subquery;
+ 
+English: Get the product of the Cos(Phi) of all jets within an event.  
+Python:
+
+    for entry in signalTree:
+        cosPhi = 1
+        for jet in entry.preselected_jets:
+	    cosPhi = math.cos(jet.obj.Phi()) * cosPhi
+ 
+        if entry.preselected_jets.size() != 0:   
+    	   jetCosPhi.Fill(cosPhi)
+
+SQL:
+
+    SELECT Event, CASE WHEN min = 0 THEN 0 WHEN neg%2 =1 THEN -1*EXP(prod)  ELSE EXP(prod) END 
+    FROM ( SELECT Event, SUM(LN(ABS(COS(Phi)))) AS prod, SUM(CASE WHEN COS(Phi)  < 0 THEN 1 ELSE 0 END) AS neg,
+    MIN(ABS(COS(Phi))) as min FROM jets GROUP BY Event)subQ;
+
 ##Example translations from object and event selection
 The code which does this can be found under verticaHEP/verticaScripts/skimmingPhase/scaleTests
 
