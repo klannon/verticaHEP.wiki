@@ -7,6 +7,8 @@ Ands (&&) from ROOT can be implemented with joins.
 
 Ors (||) from ROOT can be implemented with union alls.
 
+
+##Toy Examples
 If you want all jets with Pt greater than 42:  
 if statement: if Pt > 42  
 SQL query: Select * from jets where Pt > 42;  
